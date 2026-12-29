@@ -1,52 +1,91 @@
-# Crimson Manager
+<p align="center">
+  <a href="https://github.com/Lixense/Crimson-Manager/releases/tag/v0.1.0-alpha.1">
+    <img src="docs/media/crimson-manager.png" width="100%" alt="Crimson Manager — Profiles, sessions and MCP">
+  </a>
+</p>
 
-Use a local desktop app or an MCP client to manage Crimson Browser profiles. The
-Rust CLI handles account pairing and runs the MCP server over standard input and
-output. The desktop app uses the same profile database and permissions. Its
-egui interface draws to a native CPU surface and sleeps between events. A
-single Python companion runs while the app has open profiles. Each profile
-uses its own browser session, SDK lease, data directory and lock.
+<p align="center">
+  <strong><a href="https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/crimson-manager-0.1.0-alpha.1-windows-x64.zip">Download for Windows x64</a></strong>
+  &nbsp; · &nbsp; <a href="#connect-an-assistant">Connect an assistant</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Lixense/Crimson">Browser SDKs</a>
+  &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
+</p>
 
-**Alpha preview.** The manager, the Python SDK and the browser are separate
-downloads. Running a browser requires an active Crimson license. This repository
-contains the manager and its companion. It does not include a browser or grant
-access to a subscription.
+**Crimson Manager** is a native Rust desktop app for organizing local browser profiles. Give each profile a name, avatar and locale, then check which sessions are running and stop them from one window. An optional local MCP server lets an assistant manage local profiles with the permissions you choose.
 
 ## Get the manager
 
-This Windows x64 preview comes as a portable ZIP. Before extracting, compare
-its SHA-256 with the matching checksum file. On Windows you can use
-`Get-FileHash -Algorithm SHA256 <archive>`.
-The preview executables do not carry an Authenticode signature. Keep both
-executables together and start `crimson-desktop.exe` for the graphical app.
+The [Alpha 1 preview](https://github.com/Lixense/Crimson-Manager/releases/tag/v0.1.0-alpha.1) is a portable Windows x64 download. You need an active trial or subscription to run Chromium 159 Alpha 5.
 
-### First run
+1. **Extract the entire ZIP.** Keep both programs in the same folder. Open **crimson-desktop.exe**.
+2. **Choose Continue with Crimson.** Sign in on the website. Check that the codes match before approving the connection. The code expires after five minutes.
+3. **Let Manager finish setup.** It recognizes your plan, installs the SDK and verifies the browser download. The first setup can take several minutes.
+4. **Select New profile.** Choose a name, avatar and launch mode. Press the play button to open it.
 
-Select **Continue with Crimson**. Sign in on the official website, compare
-the codes and approve the permissions you need. The code expires after five
-minutes. Manager recognizes the active subscription and prepares the SDK and
-signed browser automatically. This desktop flow requires no terminal or
-license-key entry.
+<details>
+<summary><strong>Verify the download or choose an existing SDK</strong></summary>
 
-The first download can take several minutes. This preview checks a private
-[Python 3.12.16 runtime](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215)
-against its pinned SHA-256 before extracting it. It uses the operating system's
-tar utility. The app installs `crimsonbrowser==0.2.0.dev3` and
-`playwright==1.62.0` from PyPI in an isolated environment. The SDK verifies
-the release catalog and archives for Chromium `159.0.8154.112-alpha.5`.
+The preview includes signed release metadata. The executables have no Windows Authenticode certificate. For an offline check, download the [manifest](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/manager-release.json) and [signature](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/manager-release.json.sig) into the ZIP’s folder. From a trusted checkout, run `python scripts/verify.py <path-to-zip>` with Python 3.11+ and `cryptography`. The [public verification key](https://github.com/Lixense/Crimson/blob/19eb8265f5418f347a07cbff6b4b0b2169816a0a/python/src/crimson/data/release-trust.json) is published independently.
 
-Under **Settings** you can change automatic downloads, updates, profile
-defaults, motion, hover feedback, sound and volume. Sounds start off.
-Changing a default leaves existing profiles alone. Turning automatic updates
-off stops the public version check during setup. You can still use **Check
-versions**. If the latest browser needs a newer SDK, Manager keeps your
-installed browser and explains which component needs an update.
+Manager verifies the [Python 3.12.16 runtime](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215) before extracting it with the system tar utility. It installs `crimsonbrowser==0.2.0.dev3` and `playwright==1.62.0` in a dedicated environment. To select an existing SDK, open **Browser & SDK → Advanced setup**. See [browser setup and troubleshooting](sdk/README.md).
 
-For an additional authenticity check, place the release's
-`manager-release.json` and `manager-release.json.sig` next to your ZIP.
-From a trusted source checkout, run `python scripts/verify.py <path-to-zip>`
-with Python 3.11+ and the cryptography package. The verifier uses the
-[independently published SDK trust policy](https://github.com/Lixense/Crimson/blob/19eb8265f5418f347a07cbff6b4b0b2169816a0a/python/src/crimson/data/release-trust.json).
+</details>
+
+## Profiles and sessions
+
+![A local profile table with status, locale, launch controls and details for the selected profile](docs/media/profiles.png)
+
+| Task | Where to go |
+| --- | --- |
+| Find a saved profile | Press **Ctrl + K** in **Profiles** and search by name. |
+| Free a browser slot | Open **Running**, select the session and choose **Stop browser**. Saved profiles use no slots. |
+| Check for an update | Use **Browser & SDK → Check versions**. Close active sessions before installing changes. |
+| Adjust the experience | In **Settings**, control downloads, updates, launch defaults, motion, hover feedback and sound. |
+
+## Connect an assistant
+
+Open **Access & apps → Set up assistant**. Select **Connect assistant**, approve it separately on the website, then choose **Copy MCP configuration**. Paste the result into your assistant’s local MCP settings.
+
+You can start with this read-only request. It needs only usage and profile viewing permissions.
+
+> How many browser slots are available? List my saved profiles without opening them.
+
+<details>
+<summary><strong>See assistant setup and manual configuration</strong></summary>
+
+![Assistant setup in Crimson Manager with separate approval and Copy MCP configuration controls](docs/media/assistant.png)
+
+If your client supports `mcpServers` and the executable is on PATH, use this entry. Otherwise use the absolute path copied from Manager.
+
+```json
+{
+  "mcpServers": {
+    "crimson": { "command": "crimson-manager", "args": ["mcp"] }
+  }
+}
+```
+
+Manager and MCP control their own sessions. An assistant with profile access may send names and settings to its provider. Keep sensitive details out of names and prompts. You can revoke either connection in [Access & apps](https://www.crimsonbrowser.com/dashboard#access).
+
+</details>
+
+<details>
+<summary><strong>Permissions and tools</strong></summary>
+
+| Scope | Tools |
+| --- | --- |
+| `account.read` | `account_status` |
+| `usage.read` | `usage_limits` |
+| `profiles.read` | `profiles_list` |
+| `profiles.write` | `profile_create`, `profile_update` |
+| `sessions.read` | `sessions_list` |
+| `sessions.manage` | `session_start`, `session_stop` |
+| `sdk.read` | `sdk_status` |
+| `sdk.write` | `browser_install` |
+
+`browser_release` and `integration_guide` provide public information. A person approves SDK activation in Manager. Assistant tools cannot purchase plans, change billing details, remove an account or run arbitrary commands. [Read the integration guide](docs/integration.md).
+
+</details>
 
 ## Build from source
 
@@ -87,25 +126,8 @@ The CLI is `target/release/crimson-manager`. The desktop app is
 `desktop/target/release/crimson-desktop`. Windows appends `.exe`. Add the CLI
 directory to PATH or use its full path in the commands below.
 
-## Profiles and assistants
-
-1. Select **New profile**. Choose a name, avatar, locale and whether to show a
-   browser window. Only a running browser uses a live slot.
-2. Start a profile with the play icon. Approve both `sessions.read` and
-   `sessions.manage` for desktop controls. The Running tab includes open
-   profiles outside the current search results. Choose **Stop browser** to
-   release a session.
-3. For an assistant, select **Access & apps → Set up assistant**. Choose
-   **Connect assistant** and approve only the scopes it needs on the website.
-   Use **Copy MCP configuration** in the app and paste it into your assistant's
-   local MCP settings. Keep both executables in the same directory.
-
-Each client controls its own sessions. The first launch starts the Python
-and Playwright processes. The last close releases them. A driver failure
-may close the other profiles using that driver. Check capacity before
-reopening. Use **Browser & SDK** to check or update your browser with
-sessions closed. A release that needs a newer SDK requires a compatible
-Manager or SDK upgrade.
+<details>
+<summary><strong>Terminal pairing and local setup</strong></summary>
 
 If you prefer a terminal, run `crimson-manager pair manager` for the desktop
 and `crimson-manager pair mcp` for the assistant. Review each in
@@ -115,61 +137,10 @@ trusted Python 3.11 or 3.12 base interpreter. For an existing SDK environment
 use `crimson-manager python <absolute-python-path>`. See the
 [integration guide](docs/integration.md) for permissions and troubleshooting.
 
-For clients that use a JSON configuration and can locate `crimson-manager`
-on PATH, add the following entry. Other clients can use the same command
-and argument in their local MCP settings.
+`crimson-manager forget manager` and `crimson-manager forget mcp` remove local credentials independently. Revoke the corresponding connection on the website to remove server access.
 
-```json
-{
-  "mcpServers": {
-    "crimson": { "command": "crimson-manager", "args": ["mcp"] }
-  }
-}
-```
-
-Try asking the assistant to check available browser capacity and list saved
-profiles. Approve only `usage.read` and `profiles.read` for those two tasks.
-Session management is a separate permission.
-
-## Permissions
-
-Grant only the scopes you want the client to use.
-
-| Scope | Tools |
-| --- | --- |
-| `account.read` | `account_status` |
-| `usage.read` | `usage_limits` |
-| `profiles.read` | `profiles_list` |
-| `profiles.write` | `profile_create`, `profile_update` |
-| `sessions.read` | `sessions_list` |
-| `sessions.manage` | `session_start`, `session_stop` |
-| `sdk.read` | `sdk_status` |
-| `sdk.write` | `browser_install` |
-
-`browser_release` and `integration_guide` use public information. A person
-pairs the desktop app and selects or installs the SDK in the app or terminal.
-Close all local
-Manager and MCP sessions before changing Python or installing the browser.
-The tools do not accept scripts, browser switches or arbitrary filesystem paths.
-
-Only Manager can request `sdk.activate`, with `sdk.write`. This consent
-also enables separately approved MCP clients on the same account to request
-downloads or start sessions within their own permissions. The issuer checks
-the current account and license. Purchase and upgrade through the
-[website dashboard](https://www.crimsonbrowser.com/dashboard#billing).
-
-The operating system's credential store holds the two app connections
-separately. The SDK receives a purpose-specific authorization in memory.
-The browser's profile data remains local. An assistant with
-`profiles.read` can see profile names and settings. Its client may forward
-tool results to its provider. Use descriptive names without sensitive data.
-Treat the account’s local files as sensitive. Revoke access in the dashboard.
-`crimson-manager forget manager` and `crimson-manager forget mcp` remove local
-credentials independently. They leave profiles and server grants in place.
+</details>
 
 ## Project
 
-- [Contributing, tests and release checks](CONTRIBUTING.md)
-- [Security reporting](SECURITY.md)
-- [Companion protocol](sdk/README.md)
-- [MIT license for code](LICENSE) and [artwork and dependency notices](NOTICE)
+[Contribute](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [MIT license](LICENSE) · [Artwork and dependency notices](NOTICE)
