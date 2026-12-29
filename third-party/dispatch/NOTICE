@@ -1,0 +1,11 @@
+dispatch 0.2.0
+
+This notice was prepared from the locked crate metadata. The published
+manifest lists Steven Sheldon as the author and MIT as the license.
+The crate records this source revision
+https://github.com/SSheldon/rust-dispatch/tree/82d6c7a5b75dc0c71c3f46f87bb6c16a476f7748
+
+The crate contains no separate license file. No upstream license file was
+available at the recorded revision during review. LICENSE-MIT.txt contains
+the standard permission and warranty terms. This notice adds no copyright
+claim or year. Confirm attribution before publishing macOS binaries.

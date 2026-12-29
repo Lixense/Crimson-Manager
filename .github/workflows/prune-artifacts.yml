@@ -1,0 +1,43 @@
+name: Prune manager review artifacts
+
+on:
+  workflow_run:
+    workflows: [Manager review]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  prune:
+    if: >-
+      github.event.repository.private == false &&
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const run = context.payload.workflow_run
+            const actions = github.rest.actions
+            const args = { ...context.repo, per_page: 100 }
+            const fresh = await github.paginate(actions.listWorkflowRunArtifacts, { ...args, run_id: run.id })
+            const names = new Set(fresh.filter(a => !a.expired).map(a => a.name))
+            for (const suffix of ['windows-x64', 'windows-arm64', 'linux-x64', 'linux-arm64', 'macos-arm64', 'macos-x64']) {
+              const name = 'manager-review-' + suffix
+              if (!names.has(name)) continue
+              const previous = await github.paginate(actions.listArtifactsForRepo, { ...args, name })
+              for (const artifact of previous) {
+                const id = artifact.workflow_run?.id
+                if (!id || id === run.id || artifact.expired || artifact.name !== name) continue
+                const { data: owner } = await actions.getWorkflowRun({ ...context.repo, run_id: id })
+                if (owner.workflow_id === run.workflow_id && owner.event === 'workflow_dispatch' &&
+                    owner.head_branch === run.head_branch && owner.status === 'completed' &&
+                    owner.run_number < run.run_number) {
+                  await actions.deleteArtifact({ ...context.repo, artifact_id: artifact.id })
+                }
+              }
+            }

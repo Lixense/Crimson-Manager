@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="#e40038">
+  <title>Crimson Camellia</title>
+  <path id="lobe" d="M19 19C8 16 9 2 19 1c6 0 10 4 10 10C24 11 20 14 19 19Z"/>
+  <use href="#lobe" transform="rotate(90 20 20)"/>
+  <use href="#lobe" transform="rotate(180 20 20)"/>
+  <use href="#lobe" transform="rotate(270 20 20)"/>
+</svg>

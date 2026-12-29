@@ -1,0 +1,10 @@
+/target/
+/desktop/target/
+/.venv/
+**/__pycache__/
+*.pyc
+*.sqlite*
+.env
+/.idea/
+/.vscode/
+/release/

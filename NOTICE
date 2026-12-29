@@ -1,0 +1,58 @@
+Crimson Manager
+
+The MIT license in LICENSE covers the manager code and accompanying documentation.
+
+Brand and supplied artwork
+
+The Crimson name, Camellia mark (assets/camellia.svg) and twelve supplied
+avatar illustrations (assets/avatars) retain their respective owners’ rights.
+The welcome and empty-profile illustrations
+(assets/arrival.png and assets/empty.png) also belong to the app artwork.
+The code license grants no trademark or artwork rights. Obtain permission for
+redistribution of those assets or supply your own authorized replacements.
+Do not imply endorsement of a modified build.
+
+Fonts
+
+Geist is copyright 2024 The Geist Project Authors.
+https://github.com/vercel/geist-font
+The bundled Geist 450 and 620 font files are distributed under the SIL Open
+Font License 1.1. Keep the complete notice in assets/fonts/OFL.txt with them.
+
+Other components
+
+The desktop interface uses egui, egui-winit, AccessKit, softbuffer and
+hdrshot-egui-backend. The latter adapts egui_software_backend for egui 0.38.
+See the pinned package versions and the upstream notices included with
+native review archives.
+
+The native archive lists the target's locked Rust dependencies and their
+declared licenses in third-party/packages.txt. Each package directory contains
+its license texts and any accompanying notices. Keep those files together.
+For example, ring declares Apache-2.0 AND ISC, dpi declares Apache-2.0 AND MIT,
+and unicode-ident and unicode-properties include Unicode-3.0 terms alongside
+their code licenses. The webpki-roots data carries CDLA-Permissive-2.0.
+
+Some crates omit the standard text from their distributions. Where indicated
+in the index, this archive uses the Apache-2.0 option and includes the generic
+text from serde's LICENSE-APACHE. For clipboard-win the archive includes the
+Boost Software License 1.0 text from error-code's LICENSE. These references
+identify the source of the terms only. Each project's authors retain their
+own copyright.
+
+macOS notices
+
+The objc2 workspace publishes several related crates. The archive preserves
+the upstream license document from each crate's recorded revision. Newer
+revisions describe the available licenses and explain the Apple SDK issue
+in LICENSE.md. Review those notes before distributing a macOS build.
+The common LICENSE-MIT.txt reproduces the permission and warranty terms from
+the older objc2 LICENSE.txt. The complete older notice is also preserved.
+
+The dispatch 0.2.0 notice identifies the author and license listed in the
+published crate metadata. Neither the crate nor the recorded upstream revision
+provided a separate license file for review. Confirm that attribution before
+publishing macOS binaries.
+
+Python, Crimson Browser, the SDK, Playwright and cloud services are separately
+provided and retain their respective terms.

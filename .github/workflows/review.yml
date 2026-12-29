@@ -1,0 +1,94 @@
+name: Manager review
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full SHA of the reviewed source to build for platform testing
+        required: true
+        type: string
+      approved:
+        description: Source, dependencies and distribution rights reviewed for this build
+        type: boolean
+        required: true
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: manager-review-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name == 'pull_request' ||
+       (inputs.approved && inputs.reviewed_sha == github.sha && github.ref_type == 'branch' &&
+        github.ref_name == github.event.repository.default_branch))
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            rust: x86_64-pc-windows-msvc
+            target: windows-x64
+          - runner: windows-11-arm
+            rust: aarch64-pc-windows-msvc
+            target: windows-arm64
+            stage: experimental
+          - runner: ubuntu-24.04
+            rust: x86_64-unknown-linux-gnu
+            target: linux-x64
+          - runner: ubuntu-24.04-arm
+            rust: aarch64-unknown-linux-gnu
+            target: linux-arm64
+            stage: experimental
+          - runner: macos-15
+            rust: aarch64-apple-darwin
+            target: macos-arm64
+          - runner: macos-15-intel
+            rust: x86_64-apple-darwin
+            target: macos-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: stable-${{ matrix.rust }}
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          architecture: ${{ endsWith(matrix.target, '-arm64') && 'arm64' || 'x64' }}
+      - name: Check the native C compiler required by ring on Windows ARM64
+        if: matrix.target == 'windows-arm64'
+        run: clang --version
+      - name: Install Linux development libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libdbus-1-dev libwayland-dev libxkbcommon-dev libx11-dev libx11-xcb-dev libxcb1-dev
+      - name: Install the native toolchain
+        run: rustup toolchain install stable-${{ matrix.rust }} --profile minimal --no-self-update
+      - name: Test both crates and the offline companion
+        if: github.event_name == 'pull_request'
+        run: python -B scripts/release.py test --target ${{ matrix.target }}
+      - name: Test and assemble review files
+        if: github.event_name == 'workflow_dispatch'
+        run: python -B scripts/release.py review --commit ${{ github.sha }} --target ${{ matrix.target }}
+      - name: Save files for manual review
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manager-review-${{ matrix.target }}
+          path: release/${{ matrix.target }}/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
