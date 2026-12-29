@@ -19,6 +19,9 @@ Remove the local pairing using `crimson-manager forget manager` or
   private to that user.
 - Pair the desktop and MCP clients individually. Review each scope. A client
   with session access can start browsers under your license and consume slots.
+- Open the [local web view](docs/LOCAL-WEB.md) only in a trusted browser.
+  Keep its link private. End the view before sharing a screen or switching
+  users. The web view has no billing or browser launch controls.
 - Protect the installed manager and its local files. Separate profile directories
   support isolation within a user account. Users who need an operating-system
   security boundary should use separate OS accounts.

@@ -1,4 +1,4 @@
-"""Verify an official Manager archive offline. Requires the Python cryptography package."""
+"""Verify an official Manager download offline. Requires the Python cryptography package."""
 import argparse
 import base64
 import hashlib
@@ -40,5 +40,5 @@ if __name__ == "__main__":
     except ImportError:
         parser.exit(1, "Missing Python dependency: cryptography\n")
     except Exception:
-        parser.exit(1, "The archive or its signed release metadata could not be verified. Do not run it.\n")
+        parser.exit(1, "The download or its signed release metadata could not be verified. Do not run it.\n")
     print(f"Verified Crimson Manager {version} at {commit}")

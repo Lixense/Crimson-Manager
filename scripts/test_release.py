@@ -15,6 +15,13 @@ from release import archive
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_local_web_and_setup_sources_are_portable_text(self):
+        expected = {"src/web.rs", "web/index.html", "web/app.js", "web/style.css",
+                    "docs/LOCAL-WEB.md", "docs/INSTALLER.md", "installer/manager.nsi",
+                    "scripts/build_installer.py", "scripts/check_installer.py", "scripts/test_installer.py"}
+        self.assertFalse(expected.difference(release.SOURCE))
+        self.assertTrue({Path(name).suffix for name in expected} <= release.SOURCE_TEXT)
+
     def test_review_uses_native_arm64_runners_and_limits_artifacts_to_approved_dispatches(self):
         workflow = (release.ROOT / ".github/workflows/review.yml").read_text(encoding="utf-8")
         matrix = re.findall(r"- runner: (\S+)\s+rust: (\S+)\s+target: (\S+)", workflow)

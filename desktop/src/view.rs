@@ -16,6 +16,7 @@ pub enum Action {
     PollAssistant,
     CancelAssistant,
     CopyMcpConfig,
+    OpenWeb,
     Forget,
     Call(&'static str, Value),
     CheckLocal,
@@ -92,6 +93,7 @@ pub struct Workspace {
     pub pairing: Option<String>,
     pub assistant: AssistantStatus,
     pub(crate) config_to_copy: Option<String>,
+    pub(crate) web: Option<crimson_manager::web::WebView>,
     pub message: String,
     message_until: Option<f64>,
     pub settings: Settings,
@@ -126,6 +128,7 @@ impl Workspace {
             pairing: None,
             assistant: AssistantStatus::Idle,
             config_to_copy: None,
+            web: None,
             query: String::new(),
             offset: 0,
             search: String::new(),
@@ -158,6 +161,7 @@ impl Workspace {
         self.art.dismiss_empty();
         self.assistant = AssistantStatus::Idle;
         self.config_to_copy = None;
+        self.web = None;
         self.snapshot = None;
         self.query.clear();
         self.offset = 0;
@@ -1480,6 +1484,32 @@ impl Workspace {
         let x = side + 34.;
         let width = (w - x - 34.).min(700.);
         label(ui, x, 43., "Access & apps", 27., true, INK);
+        if let Some(view) = &self.web {
+            let remaining = view.remaining();
+            if remaining.is_zero() {
+                self.web = None;
+            } else {
+                ui.ctx().request_repaint_after(remaining);
+            }
+        }
+        if button(
+            ui,
+            box_at(x + width - 172., 24., 172., 37.),
+            "web-view",
+            if self.web.is_some() {
+                "End web view"
+            } else {
+                "Open web view"
+            },
+            Some(Icon::Arrow),
+            Kind::Normal,
+        ) {
+            if self.web.take().is_some() {
+                self.notify("Web view closed. Refresh profiles to see saved changes.");
+            } else {
+                self.send(Action::OpenWeb);
+            }
+        }
         line(ui, side, 84., w, 84., LINE);
         self.art.draw(
             ui,

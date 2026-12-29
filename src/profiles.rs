@@ -298,12 +298,31 @@ impl Store {
         headless: bool,
     ) -> Result<Profile, String> {
         validate_id(id)?;
-        self.save(Some(id), name, avatar, locale, headless)
+        self.save(Some((id, None)), name, avatar, locale, headless)
+    }
+
+    // A web tab can remain open while the desktop saves a newer revision.
+    pub(crate) fn update_revision(&self, p: &Profile) -> Result<Profile, String> {
+        validate_id(&p.id)?;
+        self.save(
+            Some((&p.id, Some(p.updated_at))),
+            &p.name,
+            &p.avatar,
+            &p.locale,
+            p.headless,
+        )
+        .map_err(|e| {
+            if e == "profile_not_found" {
+                "profile_changed".into()
+            } else {
+                e
+            }
+        })
     }
 
     fn save(
         &self,
-        id: Option<&str>,
+        id: Option<(&str, Option<i64>)>,
         name: &str,
         avatar: &str,
         locale: &str,
@@ -324,20 +343,29 @@ impl Store {
             .map_err(|_| "clock_error")?
             .as_millis() as i64;
         let (key,sql) = match id {
-            Some(existing) => (existing.to_owned(),
+            Some((existing, _)) => (existing.to_owned(),
                 "UPDATE profiles SET name=?2, avatar=?3, locale=?4, headless=?5, updated_at=max(updated_at+1,?6), search=?7 WHERE id=?1
+                 AND (?8 IS NULL OR updated_at=?8)
                  RETURNING id,name,avatar,locale,headless,updated_at"),
             None => (new_id()?,
                 "INSERT INTO profiles(id,name,avatar,locale,headless,updated_at,search) VALUES(?1,?2,?3,?4,?5,?6,?7)
                  RETURNING id,name,avatar,locale,headless,updated_at"),
         };
-        self.db
-            .prepare_cached(sql)
-            .map_err(storage_error)?
-            .query_row(
-                params![key, name.trim(), avatar, locale, headless, now, search],
-                read_profile,
-            )
+        let mut query = self.db.prepare_cached(sql).map_err(storage_error)?;
+        let version = id.and_then(|(_, revision)| revision);
+        let fields = params![
+            key,
+            name.trim(),
+            avatar,
+            locale,
+            headless,
+            now,
+            search,
+            version
+        ];
+        let count = query.parameter_count();
+        query
+            .query_row(&fields[..count], read_profile)
             .map_err(storage_error)
     }
 }

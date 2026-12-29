@@ -8,3 +8,4 @@ pub mod runtime;
 pub mod settings;
 pub mod setup;
 pub mod sound;
+pub mod web;

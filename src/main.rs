@@ -14,6 +14,7 @@ const HELP: &str = "Crimson Manager
   python <absolute-path> Select the signed-in Python SDK environment
   forget <manager|mcp>   Remove the credential on this computer
   release                Show the public browser release
+  web                    Open a private 15-minute local profile dashboard
   mcp                    Start the local MCP server on standard input/output
   --version              Show the installed manager version";
 fn client(s: &str) -> Result<Client, String> {
@@ -48,6 +49,16 @@ fn run() -> Result<(), String> {
         [] | ["help"] | ["--help"] => println!("{HELP}"),
         ["--version"] => println!("{VERSION}"),
         ["release"] => println!("{}", Api::new(Client::Manager).latest()?),
+        ["web"] => {
+            if !io::stderr().is_terminal() {
+                return Err("open_a_trusted_terminal".into());
+            }
+            let view = crimson_manager::web::WebView::open()?;
+            eprintln!(
+                "Local web view open for up to 15 minutes. Keep this terminal open. Press Ctrl+C to end."
+            );
+            view.wait();
+        }
         ["mcp"] => {
             let rt = Runtime::new(Api::new(Client::Mcp), data_dir()?);
             Server::new(rt).serve_stdio().map_err(|_| "stdio_closed")?;

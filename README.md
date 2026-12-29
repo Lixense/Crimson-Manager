@@ -1,11 +1,12 @@
 <p align="center">
-  <a href="https://github.com/Lixense/Crimson-Manager/releases/tag/v0.1.0-alpha.1">
+  <a href="https://github.com/Lixense/Crimson-Manager/releases/tag/v0.1.0-alpha.2">
     <img src="docs/media/crimson-manager.png" width="100%" alt="Crimson Manager — Profiles, sessions and MCP">
   </a>
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/crimson-manager-0.1.0-alpha.1-windows-x64.zip">Download for Windows x64</a></strong>
+  <strong><a href="https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.2/crimson-manager-0.1.0-alpha.2-windows-x64-setup.exe">Install for Windows x64</a></strong>
+  &nbsp; · &nbsp; <a href="#open-the-local-web-view">Web view</a>
   &nbsp; · &nbsp; <a href="#connect-an-assistant">Connect an assistant</a>
   &nbsp; · &nbsp; <a href="https://github.com/Lixense/Crimson">Browser SDKs</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
@@ -15,17 +16,19 @@
 
 ## Get the manager
 
-The [Alpha 1 preview](https://github.com/Lixense/Crimson-Manager/releases/tag/v0.1.0-alpha.1) is a portable Windows x64 download. You need an active trial or subscription to run Chromium 159 Alpha 5.
+The [Alpha 2 preview](https://www.crimsonbrowser.com/manager) includes one installer for Windows x64. It adds both programs and a Start menu shortcut for your Windows account. You need an active trial or subscription to run Chromium 159 Alpha 5.
 
-1. **Extract the entire ZIP.** Keep both programs in the same folder. Open **crimson-desktop.exe**.
+1. **Run setup.** [Verify your download](https://www.crimsonbrowser.com/manager#verify), choose **Install**, then open **Crimson Manager** from Start.
 2. **Choose Continue with Crimson.** Sign in on the website. Check that the codes match before approving the connection. The code expires after five minutes.
 3. **Let Manager finish setup.** It recognizes your plan, installs the SDK and verifies the browser download. The first setup can take several minutes.
 4. **Select New profile.** Choose a name, avatar and launch mode. Press the play button to open it.
 
 <details>
-<summary><strong>Verify the download or choose an existing SDK</strong></summary>
+<summary><strong>Portable ZIP, download verification and advanced setup</strong></summary>
 
-The preview includes signed release metadata. The executables have no Windows Authenticode certificate. For an offline check, download the [manifest](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/manager-release.json) and [signature](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.1/manager-release.json.sig) into the ZIP’s folder. From a trusted checkout, run `python scripts/verify.py <path-to-zip>` with Python 3.11+ and `cryptography`. The [public verification key](https://github.com/Lixense/Crimson/blob/19eb8265f5418f347a07cbff6b4b0b2169816a0a/python/src/crimson/data/release-trust.json) is published independently.
+Prefer a portable copy? [Download the ZIP](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.2/crimson-manager-0.1.0-alpha.2-windows-x64.zip), extract the entire folder and open `crimson-desktop.exe`. See the [Windows guide](docs/INSTALLER.md) for installation, upgrades and removal.
+
+The preview includes signed release metadata. The executables have no Windows Authenticode certificate. For an offline check, download the [manifest](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.2/manager-release.json) and [signature](https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.2/manager-release.json.sig) into the download folder. From a trusted checkout, run `python scripts/verify.py <path-to-exe-or-zip>` with Python 3.11+ and `cryptography`. The [public verification key](https://github.com/Lixense/Crimson/blob/19eb8265f5418f347a07cbff6b4b0b2169816a0a/python/src/crimson/data/release-trust.json) is published independently.
 
 Manager verifies the [Python 3.12.16 runtime](https://github.com/astral-sh/python-build-standalone/releases/tag/20261215) before extracting it with the system tar utility. It installs `crimsonbrowser==0.2.0.dev3` and `playwright==1.62.0` in a dedicated environment. To select an existing SDK, open **Browser & SDK → Advanced setup**. See [browser setup and troubleshooting](sdk/README.md).
 
@@ -41,6 +44,14 @@ Manager verifies the [Python 3.12.16 runtime](https://github.com/astral-sh/pytho
 | Free a browser slot | Open **Running**, select the session and choose **Stop browser**. Saved profiles use no slots. |
 | Check for an update | Use **Browser & SDK → Check versions**. Close active sessions before installing changes. |
 | Adjust the experience | In **Settings**, control downloads, updates, launch defaults, motion, hover feedback and sound. |
+
+## Open the local web view
+
+Choose **Access & apps → Open web view** to see your profiles in your default browser. Search by name and check capacity. With profile editing enabled you can create profiles or update idle ones. Use the desktop app to start and stop sessions.
+
+![A local web view showing five saved profiles, usage and the selected profile](docs/media/web.png)
+
+The tab connects only to this computer for up to 15 minutes. Use **End web view** when finished. [See how local access works](docs/LOCAL-WEB.md).
 
 ## Connect an assistant
 

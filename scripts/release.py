@@ -24,7 +24,7 @@ TARGETS = {
     "aarch64-apple-darwin": "macos-arm64",
     "x86_64-apple-darwin": "macos-x64",
 }
-SOURCE_TEXT = {"", ".md", ".txt", ".toml", ".lock", ".yml", ".rs", ".py", ".svg"}
+SOURCE_TEXT = {"", ".md", ".txt", ".toml", ".lock", ".yml", ".rs", ".py", ".svg", ".nsi", ".html", ".css", ".js"}
 # Match credential context so public digests and long identifiers remain valid.
 PRIVATE_CONTENT = re.compile(
     rb"(?:\bbearer[ \t]+|(?<![a-z0-9])(?:token|secret|password|api[_-]?key|license[_-]?key)"
@@ -34,8 +34,9 @@ PRIVATE_CONTENT = re.compile(
     rb"|(?:[a-z]:/users/|(?<![\w./-])/(?:users|home)/)[\w.-]+/"
 )
 DOCS = ("README.md", "LICENSE", "NOTICE", "SECURITY.md", "CONTRIBUTING.md", "sdk/README.md",
-        "docs/integration.md", "docs/media/crimson-manager.png", "docs/media/profiles.png",
-        "docs/media/assistant.png", "assets/fonts/OFL.txt")
+        "docs/integration.md", "docs/INSTALLER.md", "docs/LOCAL-WEB.md",
+        "docs/media/crimson-manager.png", "docs/media/profiles.png",
+        "docs/media/assistant.png", "docs/media/web.png", "assets/fonts/OFL.txt")
 APPLE_TEXTS = {
     "third-party/objc2/LICENSE.txt": "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5",
     "third-party/objc2/LICENSE.md": "7f976f7e9cb2d87df7230606feb932c3f21ac0e664045a775b600046ff850c54",
@@ -45,6 +46,8 @@ APPLE_TEXTS = {
 SOURCE = (*DOCS, *APPLE_TEXTS, ".gitignore", "Cargo.toml", "Cargo.lock",
           "desktop/Cargo.toml", "desktop/Cargo.lock", "desktop/build.rs", "desktop/tests/render.rs",
           "sdk/bridge.py", "sdk/test_bridge.py", "scripts/release.py", "scripts/test_release.py", "scripts/verify.py",
+          "scripts/build_installer.py", "scripts/test_installer.py", "scripts/check_installer.py",
+          "installer/manager.nsi", "src/web.rs", "web/index.html", "web/style.css", "web/app.js",
           "examples/paired_client.rs", "tests/mcp_client.py",
           ".github/workflows/review.yml", ".github/workflows/prune-artifacts.yml",
           "assets/arrival.png", "assets/empty.png", "assets/camellia.svg", "assets/fonts/Geist-450.ttf", "assets/fonts/Geist-620.ttf",

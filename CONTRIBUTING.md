@@ -58,7 +58,9 @@ changes. Update the source allowlist in `scripts/release.py` when adding files.
    versions, test environment, evidence and remaining gaps. Repeat the checks
    if the executable changes.
 5. Create a draft at the reviewed commit with a `v` version tag. Attach only
-   qualified native archives, the reviewed source and SHA-256 files. List the
+   qualified native archives, the reviewed source and SHA-256 files.
+   For Windows x64, [build and check setup](docs/INSTALLER.md) from the
+   same reviewed ZIP and include its hash in the signed release metadata. List the
    tested operating systems, known limitations and untested combinations.
    A maintainer approves publication separately. A CI build is not evidence
    of a successful licensed session.

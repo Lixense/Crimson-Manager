@@ -35,6 +35,7 @@ enum Reply {
     Pending,
     Assistant(Result<AssistantReply, String>),
     McpConfig(Option<String>),
+    Web(crimson_manager::web::WebView),
     SignedOut,
     Changed(Value),
     Versions(Value, Result<String, String>),
@@ -119,6 +120,7 @@ impl Local {
                 offset,
             )),
             Action::CheckLocal => Ok(Reply::Running(self.runtime.running())),
+            Action::OpenWeb => crimson_manager::web::WebView::open().map(Reply::Web),
             Action::Authenticate => {
                 let pair = self.api.pair(&MANAGER_SCOPES)?;
                 let code = pair.code.clone();
@@ -364,6 +366,11 @@ impl Desktop {
             }
             Ok(Reply::Pending) => self.poll = Some(Instant::now() + Duration::from_secs(5)),
             Ok(Reply::Assistant(reply)) => self.assistant_reply(reply),
+            Ok(Reply::Web(view)) => {
+                self.workspace.web = Some(view);
+                self.workspace
+                    .notify("Local web view opened for 15 minutes.");
+            }
             Ok(Reply::McpConfig(Some(config))) => self.workspace.config_to_copy = Some(config),
             Ok(Reply::McpConfig(None)) => {
                 self.workspace.error = Some(
@@ -509,6 +516,7 @@ impl Desktop {
     }
 
     pub fn begin_close(&mut self) {
+        self.workspace.web = None;
         self.cancel.store(true, Ordering::Release);
         if let Some(tx) = self.channel.take()
             && let Some(save) = self.workspace.take_settings_write()
@@ -567,6 +575,8 @@ fn explain(code: &str) -> String {
         "expired_token" => "The code expired. Start a new connection.",
         "access_denied" => "Connection declined in the dashboard.",
         "permission_denied" => "This app needs additional permission in Access & apps.",
+        "web_browser_unavailable" => "Check your default browser and try Open web view again.",
+        "web_view_unavailable" => "Unable to start the local web view.",
         "configure_python_first" => "Set up the browser under Browser & SDK.",
         "preferences_unavailable" | "invalid_preferences" => {
             "Settings are unavailable. Check local storage or restore defaults."
@@ -1192,6 +1202,23 @@ mod tests {
             app.receive(Ok(Reply::Saved(Err(code.into()))));
             assert!(!app.workspace.settings.auto_download && app.workspace.settings.auto_update);
         }
+    }
+
+    #[test]
+    fn web_view_is_requested_only_from_access_and_apps() {
+        let root = ProfileDir::new();
+        let db = Store::open(&root.0, &"a".repeat(64)).unwrap();
+        let mut ui = UiSession::new();
+        ui.pair();
+        ui.approve(&db);
+        assert!(ui.commands.is_empty() && ui.jobs.try_recv().is_err());
+        ui.click("Access & apps");
+        ui.snapshot(&db, "", None);
+        ui.click("Open web view");
+        assert!(matches!(ui.job(), Action::OpenWeb));
+        ui.answer(Err("web_view_unavailable".into()));
+        assert!(ui.visible("Unable to start the local web view."));
+        assert!(ui.commands.is_empty());
     }
 
     #[test]

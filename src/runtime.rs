@@ -245,7 +245,7 @@ impl Runtime {
         }
     }
 
-    fn authorized(&mut self) -> Result<Grant, String> {
+    pub(crate) fn authorized(&mut self) -> Result<Grant, String> {
         let grant = self
             .api
             .status()
@@ -283,7 +283,7 @@ impl Runtime {
         self.stop_owned(id)
     }
 
-    fn db(&mut self, grant: &Grant) -> Result<&Store, String> {
+    pub(crate) fn db(&mut self, grant: &Grant) -> Result<&Store, String> {
         if self.store.is_none() {
             self.store = Some(Store::open(&self.dir, &grant.namespace)?);
         }
@@ -302,7 +302,7 @@ impl Runtime {
 
     // Different desktop and MCP processes use the same local SDK installation.
     // The OS releases the lock if a client exits without running its destructors.
-    fn sdk_access(&mut self, exclusive: bool) -> Result<File, String> {
+    pub(crate) fn sdk_access(&mut self, exclusive: bool) -> Result<File, String> {
         if exclusive && !self.running().is_empty() {
             return Err("close_sessions_first".into());
         }
@@ -390,17 +390,26 @@ impl Runtime {
     // A single status read services a desktop refresh, including its visible page.
     pub fn snapshot(&mut self, search: &str, offset: u32) -> Result<Value, String> {
         let grant = self.authorized()?;
+        self.snapshot_for(&grant, search, offset)
+    }
+
+    pub(crate) fn snapshot_for(
+        &mut self,
+        grant: &Grant,
+        search: &str,
+        offset: u32,
+    ) -> Result<Value, String> {
         let mut out = json!({"account":grant.account,"usage":grant.usage,"active":grant.active,
             "scopes":grant.scopes,"expires_at":grant.expires_at});
         if grant.allows("profiles.read") {
-            let store = self.db(&grant)?;
+            let store = self.db(grant)?;
             out["profiles"] = json!(store.list(search, offset, 100)?);
             out["count"] = json!(store.count(search)?);
         }
         if grant.allows("sessions.read") {
             let running = self.running();
             if grant.allows("profiles.read") {
-                let store = self.db(&grant)?;
+                let store = self.db(grant)?;
                 let open: Vec<_> = running
                     .iter()
                     .map(|id| store.get(id))
@@ -412,7 +421,7 @@ impl Runtime {
         if grant.allows("sdk.read")
             || (grant.client == Client::Manager.name() && grant.allows("sdk.write"))
         {
-            match self.db(&grant)?.sdk_python() {
+            match self.db(grant)?.sdk_python() {
                 Ok(python) => out["configured"] = json!(python.is_some()),
                 Err(code) if code == "invalid_python_path" => {
                     out["configured"] = json!(false);
