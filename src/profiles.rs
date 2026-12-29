@@ -351,8 +351,9 @@ pub(crate) mod tests {
 
     impl Workspace {
         pub(crate) fn new() -> Self {
-            let path =
-                std::env::temp_dir().join(format!("crimson-profile-test-{}", new_id().unwrap()));
+            // SQLite NOFOLLOW rejects macOS's /var alias even above the new directory.
+            let parent = std::env::temp_dir().canonicalize().unwrap();
+            let path = parent.join(format!("crimson-profile-test-{}", new_id().unwrap()));
             fs::create_dir(&path).unwrap();
             Self(path)
         }
@@ -378,6 +379,7 @@ pub(crate) mod tests {
     #[test]
     fn persists_across_reopen_and_isolates_accounts() {
         let temp = Workspace::new();
+        assert_eq!(temp.0, temp.0.canonicalize().unwrap());
         let exe = std::env::current_exe().unwrap();
         let saved = {
             let store = temp.open();

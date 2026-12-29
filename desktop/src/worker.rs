@@ -922,8 +922,9 @@ mod tests {
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
-            let dir =
-                std::env::temp_dir().join(format!("crimson-ui-{}-{stamp}", std::process::id()));
+            // Resolve the system temp alias before creating the SQLite test home.
+            let parent = std::env::temp_dir().canonicalize().unwrap();
+            let dir = parent.join(format!("crimson-ui-{}-{stamp}", std::process::id()));
             std::fs::create_dir(&dir).unwrap();
             Self(dir)
         }
