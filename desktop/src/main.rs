@@ -163,6 +163,12 @@ struct App {
     failure: Option<Box<dyn Error>>,
 }
 
+fn request_exit(events: &ActiveEventLoop) {
+    // On Windows winit waits once after AboutToWait before observing the exit flag.
+    events.set_control_flow(ControlFlow::Poll);
+    events.exit();
+}
+
 impl ApplicationHandler<Event> for App {
     fn resumed(&mut self, events: &ActiveEventLoop) {
         if self.frame.is_some() {
@@ -175,7 +181,7 @@ impl ApplicationHandler<Event> for App {
             Ok(frame) => self.frame = Some(frame),
             Err(err) => {
                 self.failure = Some(err);
-                events.exit();
+                request_exit(events);
             }
         }
     }
@@ -193,11 +199,11 @@ impl ApplicationHandler<Event> for App {
                 frame.desktop.begin_close();
                 frame.window.request_redraw();
             }
-            WindowEvent::Destroyed => events.exit(),
+            WindowEvent::Destroyed => request_exit(events),
             WindowEvent::RedrawRequested => {
                 if let Err(e) = frame.paint(events) {
                     self.failure = Some(e);
-                    events.exit();
+                    request_exit(events);
                 }
             }
             WindowEvent::Occluded(hidden) => {
@@ -238,6 +244,9 @@ impl ApplicationHandler<Event> for App {
     }
 
     fn about_to_wait(&mut self, events: &ActiveEventLoop) {
+        if events.exiting() {
+            return;
+        }
         let Some(frame) = self.frame.as_mut() else {
             return;
         };
@@ -245,7 +254,7 @@ impl ApplicationHandler<Event> for App {
         if frame.desktop.closing() {
             // Keep the window responsive until the worker has released every owned session.
             if frame.desktop.finished() {
-                events.exit();
+                request_exit(events);
             } else {
                 events.set_control_flow(ControlFlow::WaitUntil(
                     now + std::time::Duration::from_millis(50),
@@ -283,4 +292,31 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err(err);
     }
     Ok(())
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn idle_exit_needs_no_follow_up_windows_message() {
+    use egui_winit::winit::platform::{
+        pump_events::{EventLoopExtPumpEvents, PumpStatus},
+        windows::EventLoopBuilderExtWindows,
+    };
+    struct Probe(Option<ControlFlow>);
+    impl ApplicationHandler for Probe {
+        fn resumed(&mut self, _: &ActiveEventLoop) {}
+        fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
+        fn about_to_wait(&mut self, events: &ActiveEventLoop) {
+            if !events.exiting() {
+                request_exit(events);
+                self.0 = Some(events.control_flow());
+            }
+        }
+    }
+    let mut events = EventLoop::builder().with_any_thread(true).build().unwrap();
+    events.set_control_flow(ControlFlow::Wait);
+    let mut app = Probe(None);
+    // Bound even a regressed infinite wait without creating a desktop window.
+    let status = events.pump_app_events(Some(std::time::Duration::from_millis(250)), &mut app);
+    assert!(matches!(status, PumpStatus::Exit(0)));
+    assert_eq!(app.0, Some(ControlFlow::Poll));
 }

@@ -1509,7 +1509,10 @@ mod tests {
         let (done, cleaned) = mpsc::sync_channel(1);
         let (proceed, wait) = mpsc::sync_channel(1);
         app.thread = Some(thread::spawn(move || {
-            assert!(jobs.recv_timeout(Duration::from_secs(5)).is_err());
+            assert!(matches!(
+                jobs.recv_timeout(Duration::from_secs(5)),
+                Err(mpsc::RecvTimeoutError::Disconnected)
+            ));
             assert!(flag.load(Ordering::Acquire));
             wait.recv_timeout(Duration::from_secs(5)).unwrap();
             done.send(()).unwrap();
