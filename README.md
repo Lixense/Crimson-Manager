@@ -8,15 +8,17 @@
   <strong><a href="https://github.com/Lixense/Crimson-Manager/releases/download/v0.1.0-alpha.2/crimson-manager-0.1.0-alpha.2-windows-x64-setup.exe">Install for Windows x64</a></strong>
   &nbsp; · &nbsp; <a href="#open-the-local-web-view">Web view</a>
   &nbsp; · &nbsp; <a href="#connect-an-assistant">Connect an assistant</a>
-  &nbsp; · &nbsp; <a href="https://github.com/Lixense/Crimson">Browser SDKs</a>
+  &nbsp; · &nbsp; <a href="https://github.com/Lixense/Crimson">Crimson Browser SDKs</a>
   &nbsp; · &nbsp; <a href="#build-from-source">Build from source</a>
 </p>
 
-**Crimson Manager** is a native Rust desktop app for organizing local browser profiles. Give each profile a name, avatar and locale, then check which sessions are running and stop them from one window. An optional local MCP server lets an assistant manage local profiles with the permissions you choose.
+**Mastering the ordinary.** Crimson Manager is part of [Crimson](https://github.com/Lixense/Crimson), a stealth Chromium browser built to be ordinary.
+
+**Crimson Manager** keeps your local Crimson browser profiles in one place. Create a profile, sign in once, open it when you need it, and see which sessions are running from one simple window. An optional local MCP server lets an assistant manage local profiles with permissions you choose.
 
 ## Get the manager
 
-The [Alpha 2 preview](https://www.crimsonbrowser.com/manager) includes one installer for Windows x64. It adds both programs and a Start menu shortcut for your Windows account. You need an active trial or subscription to run Chromium 159 Alpha 5.
+The [Alpha 2 preview](https://www.crimsonbrowser.com/manager) includes one installer for Windows x64. It adds both programs and a Start menu shortcut for your Windows account. You need an active trial or subscription to run the Crimson browser preview.
 
 1. **Run setup.** [Verify your download](https://www.crimsonbrowser.com/manager#verify), choose **Install**, then open **Crimson Manager** from Start.
 2. **Choose Continue with Crimson.** Sign in on the website. Check that the codes match before approving the connection. The code expires after five minutes.
@@ -55,7 +57,7 @@ The tab connects only to this computer for up to 15 minutes. Use **End web view*
 
 ## Connect an assistant
 
-Open **Access & apps → Set up assistant**. Select **Connect assistant**, approve it separately on the website, then choose **Copy MCP configuration**. Paste the result into your assistant’s local MCP settings.
+Open **Access & apps → Set up assistant**. Select **Connect assistant**, approve it separately on the website, then choose **Copy MCP configuration**. Paste the result into your assistant's local MCP settings.
 
 You can start with this read-only request. It needs only usage and profile viewing permissions.
 
@@ -77,8 +79,6 @@ If your client supports `mcpServers` and the executable is on PATH, use this ent
 ```
 
 Manager and MCP control their own sessions. An assistant with profile access may send names and settings to its provider. Keep sensitive details out of names and prompts. You can revoke either connection in [Access & apps](https://www.crimsonbrowser.com/dashboard#access).
-
-</details>
 
 <details>
 <summary><strong>Permissions and tools</strong></summary>
@@ -116,7 +116,7 @@ sudo apt-get install build-essential pkg-config libdbus-1-dev libwayland-dev lib
 ```
 
 For an alternate Windows GNU build, install a MinGW-w64 C compiler and
-windres for the executable icon. Select Rust’s bundled linker in PowerShell before building.
+windres for the executable icon. Select Rust's bundled linker in PowerShell before building.
 
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
